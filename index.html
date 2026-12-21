@@ -3290,6 +3290,7 @@ document.getElementById("nutriNextMonth").onclick = () => {
     const semanasGestacionales = Math.max(0, Math.floor((diasDesdeConcepcion + 14) / 7));
     const diasRestantes = Math.ceil((FECHA_PARTO - hoy) / msDia);
 
+    window.HOGAR_EMBARAZO = { parto: FECHA_PARTO, concepcion: CONCEPCION };
     root.querySelector("#fertFPP").textContent = formatearFechaEs(FECHA_PARTO);
     root.querySelector("#fertConcepcion").textContent = formatearFechaEs(CONCEPCION);
     root.querySelector("#fertSemanas").textContent = diasDesdeConcepcion >= 0 ? `${semanasGestacionales} semanas` : "—";
@@ -3352,6 +3353,7 @@ document.getElementById("nutriNextMonth").onclick = () => {
         { nombre: "Cortaúñas y lima de bebé", cantidad: "1", precio: 5000 },
       ]},
     ];
+    window.HOGAR_LISTA_BEBE = LISTA_BEBE;
 
     let BEBE_COMPRADO = {};
     let BEBE_PRECIOS = {};
@@ -5263,5 +5265,461 @@ async function exportarListaComprasPdf(seleccion){
 }
 
 </script>
+<!-- ===================== Asistente local (sin IA externa) ===================== -->
+<style>
+  .asis-fab{
+    position:fixed;right:16px;bottom:14px;z-index:998;
+    background:var(--orange);color:#1a1200;border:none;border-radius:999px;
+    padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px;
+  }
+  .asis-fab:hover{filter:brightness(1.08);}
+  .asis-panel{
+    position:fixed;right:16px;bottom:62px;z-index:998;
+    width:380px;max-width:calc(100vw - 32px);height:min(600px, calc(100vh - 90px));
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;color:var(--text);
+  }
+  .asis-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+  .asis-head b{font-size:14px;}
+  .asis-head small{display:block;color:var(--text-muted);font-size:11px;font-weight:400;margin-top:2px;}
+  .asis-head button{background:none;border:1px solid var(--border);color:var(--text);border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:16px;}
+  .asis-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+  .asis-msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;}
+  .asis-msg.user{align-self:flex-end;background:var(--orange);color:#1a1200;border-bottom-right-radius:3px;}
+  .asis-msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--border);border-bottom-left-radius:3px;}
+  .asis-msg.bot a{color:var(--orange);}
+  .asis-msg.bot b{color:var(--text);}
+  .asis-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 14px;border-top:1px solid var(--border);scrollbar-width:none;}
+  .asis-chips::-webkit-scrollbar{display:none;}
+  .asis-chips button{flex:0 0 auto;}
+  .asis-chips button{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer;}
+  .asis-chips button:hover{border-color:var(--orange);color:var(--text);}
+  .asis-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);}
+  .asis-form input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;}
+  .asis-form button{background:var(--orange);color:#1a1200;border:none;border-radius:8px;padding:0 14px;font-weight:800;cursor:pointer;}
+</style>
+
+<button class="asis-fab" id="asisFab" type="button" aria-label="Abrir asistente">✦ Asistente</button>
+<div class="asis-panel" id="asisPanel" style="display:none" role="dialog" aria-label="Asistente del hogar">
+  <div class="asis-head">
+    <div><b>Asistente del hogar</b><small>Responde con los datos de la app · sin internet</small></div>
+    <button type="button" id="asisCerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="asis-msgs" id="asisMsgs"></div>
+  <div class="asis-chips" id="asisChips"></div>
+  <form class="asis-form" id="asisForm" autocomplete="off">
+    <input id="asisInput" type="text" placeholder="Pregúntame algo… ej: ¿cuánto es la luz?" aria-label="Pregunta">
+    <button type="submit">Enviar</button>
+  </form>
+</div>
+
+<script>
+(function(){
+  // ---------- utilidades ----------
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!.,;:()"]/g, " ").replace(/\s+/g, " ").trim();
+  const $ = (n) => "$" + Math.round(n || 0).toLocaleString("es-CL");
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const tiene = (q, ...pal) => pal.some(p => new RegExp("(^| )" + p + "( |$)").test(q));
+  const contiene = (q, ...pal) => pal.some(p => q.includes(p));
+
+  // ---------- períodos ----------
+  function infoPeriodo(key){
+    const m = key.match(/^([a-z]+)(\d{4})?$/);
+    const mes = MESES.indexOf(m[1]);
+    const anio = m[2] ? Number(m[2]) : 2026;
+    return { key, mes, anio, p: PERIODOS[key] };
+  }
+  const periodos = () => Object.keys(PERIODOS).map(infoPeriodo);
+  const keyActual = () => obtenerPeriodoActualKey();
+  function periodosHastaHoy(){
+    const ks = Object.keys(PERIODOS); const i = ks.indexOf(keyActual());
+    return ks.slice(0, i + 1).map(infoPeriodo);
+  }
+  // Detecta el período al que se refiere la pregunta. Devuelve key o null.
+  function detectarPeriodo(q){
+    const ks = Object.keys(PERIODOS); const iAct = ks.indexOf(keyActual());
+    if (contiene(q, "mes pasado", "mes anterior")) return ks[Math.max(0, iAct - 1)];
+    if (contiene(q, "proximo mes", "mes siguiente", "mes que viene")) return ks[Math.min(ks.length - 1, iAct + 1)];
+    const anioM = q.match(/\b(20\d{2})\b/);
+    for (let i = 0; i < 12; i++) {
+      if (tiene(q, MESES[i])) {
+        const anio = anioM ? Number(anioM[1]) : null;
+        const cands = periodos().filter(x => x.mes === i && (!anio || x.anio === anio));
+        if (!cands.length) return "__no__" + MESES[i] + (anio || "");
+        if (anio) return cands[0].key;
+        // sin año: el más cercano a hoy
+        const act = infoPeriodo(keyActual()); const ref = act.anio * 12 + act.mes;
+        cands.sort((a, b) => Math.abs(a.anio * 12 + a.mes - ref) - Math.abs(b.anio * 12 + b.mes - ref));
+        return cands[0].key;
+      }
+    }
+    return null;
+  }
+  const detectarAnio = (q) => { const m = q.match(/\b(20\d{2})\b/); return m ? Number(m[1]) : null; };
+
+  // ---------- conceptos (cuentas, fondos, gastos) ----------
+  const SINONIMOS = {
+    "luz": ["luz", "electricidad", "cge", "electrica"],
+    "agua": ["agua", "essbio"],
+    "gas": ["gas", "gasur", "gassur"],
+    "internet": ["internet", "movistar", "wifi"],
+    "arriendo": ["arriendo", "renta", "alquiler", "nelson"],
+  };
+  function todosLosConceptos(){
+    const set = new Map();
+    periodos().forEach(({ p }) => {
+      (p.cuentas || []).forEach(c => set.set(norm(c.concepto), c.concepto));
+      (p.fondos || []).forEach(f => (f.items || []).forEach(it => set.set(norm(it.concepto), it.concepto)));
+    });
+    return [...set.entries()];
+  }
+  function detectarConcepto(q){
+    for (const [k, sins] of Object.entries(SINONIMOS)) if (sins.some(s => tiene(q, s))) return todosLosConceptos().find(([n]) => n === k)?.[1] || cap(k);
+    // conceptos de varias palabras primero (ej. "plan loreto", "ps plus")
+    const cs = todosLosConceptos().sort((a, b) => b[0].length - a[0].length);
+    for (const [n, orig] of cs) if ((" " + q + " ").includes(" " + n + " ")) return orig;
+    for (const [n, orig] of cs) { const w = n.split(" ").filter(x => x.length > 3 && !["plan", "cuenta", "loreto", "victor"].includes(x)); if (w.length && w.every(x => q.includes(x))) return orig; }
+    return null;
+  }
+  function buscarConceptoEn(p, concepto){
+    const c = (p.cuentas || []).find(x => x.concepto === concepto);
+    if (c) return { item: c, grupo: "Cuentas del hogar" };
+    for (const f of (p.fondos || [])) { const it = (f.items || []).find(x => x.concepto === concepto); if (it) return { item: it, grupo: f.nombre }; }
+    return null;
+  }
+  function detectarCategoriaGasto(q){
+    const cats = new Set(); periodos().forEach(({ p }) => (p.gastos || []).forEach(g => cats.add(g.cat)));
+    return [...cats].find(c => (" " + q + " ").includes(" " + norm(c) + " ")) || null;
+  }
+  const comoPagar = (it) => [it.id ? `N° cliente/servicio: <b>${esc(it.id)}</b>` : "", it.url ? `Se paga en <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url.replace(/^https?:\/\//, "").split("/")[0])}</a>` : "", it.nota ? esc(it.nota) : ""].filter(Boolean).join("\n");
+  const estado = (it) => it.pagado ? "✅ pagado" : "⏳ pendiente";
+
+  function totalesPeriodo(p){
+    const saldo = p.ingresos - p.gastosTotal; const sup = Math.max(saldo, 0);
+    const ahorro = typeof p.ahorroObligatorioOverride === "number" ? p.ahorroObligatorioOverride : sup * 0.5;
+    return { saldo, sup, ahorro, disponible: sup - ahorro };
+  }
+  function pendientes(p){
+    const out = [];
+    (p.cuentas || []).forEach(c => { if (!c.pagado) out.push({ ...c, grupo: "Hogar" }); });
+    (p.fondos || []).forEach(f => (f.items || []).forEach(it => { if (!it.pagado) out.push({ ...it, grupo: f.nombre.replace("Cuenta ", "") }); }));
+    return out;
+  }
+  function pagados(p){
+    const out = [];
+    (p.cuentas || []).forEach(c => { if (c.pagado) out.push({ ...c, grupo: "Hogar" }); });
+    (p.fondos || []).forEach(f => (f.items || []).forEach(it => { if (it.pagado) out.push({ ...it, grupo: f.nombre.replace("Cuenta ", "") }); }));
+    return out;
+  }
+
+  // ---------- respuestas ----------
+  const R = {};
+  R.ayuda = () => `Puedo responder con los datos de la app. Algunos ejemplos:
+• <b>Cuentas:</b> "¿cuánto es la luz?", "¿qué falta por pagar en enero?", "¿qué pagué en noviembre?", "número de cliente del gas"
+• <b>Finanzas:</b> "resumen de diciembre", "saldo del mes", "ahorro obligatorio", "gastos de marzo 2027", "promedio de la luz", "historial del agua", "total arriendo 2027"
+• <b>Deuda consultada:</b> "deuda actual", "¿cuándo se actualizaron los montos?"
+• <b>Documentos:</b> "liquidación de Loreto de octubre", "sueldos de Víctor 2026", "documentos"
+• <b>Inventario y compras:</b> "¿tengo yogurt?", "inventario de productos", "compras de la semana 2", "¿cuánto cuesta el huevo?"
+• <b>Nutrición:</b> "minuta de hoy", "¿qué almorzamos mañana?", "minuta del día 15"
+• <b>Bebé:</b> "fecha de parto", "¿cuántas semanas de embarazo?", "presupuesto del bebé"
+• <b>Otros:</b> "proyectos"
+Si no entiendo algo, busco la palabra en todos los datos de la app.`;
+
+  R.periodoNoExiste = (tok) => `No tengo datos de <b>${esc(cap(tok.replace(/(\d{4})$/, " $1")))}</b> en la app. Hay meses desde ${PERIODOS[Object.keys(PERIODOS)[0]].nombre} hasta ${PERIODOS[Object.keys(PERIODOS).slice(-1)[0]].nombre}.`;
+
+  R.monto = (concepto, key) => {
+    const { p } = infoPeriodo(key);
+    const r = buscarConceptoEn(p, concepto);
+    if (!r) {
+      const g = (p.gastos || []).find(x => norm(x.cat) === norm(concepto));
+      if (g) return `${esc(g.cat)} en ${p.nombre}: <b>${$(g.monto)}</b>`;
+      const otro = periodos().slice().reverse().find(x => buscarConceptoEn(x.p, concepto));
+      return `En ${p.nombre} no hay una cuenta llamada <b>${esc(concepto)}</b>.` + (otro ? `\nLa última vez que aparece es en ${otro.p.nombre}: ${$(buscarConceptoEn(otro.p, concepto).item.monto)}.` : "");
+    }
+    const it = r.item;
+    let t = `<b>${esc(concepto)}</b> en ${p.nombre}: <b>${$(it.monto)}</b> · ${estado(it)}`;
+    if (r.grupo !== "Cuentas del hogar") t += ` · ${esc(r.grupo)}`;
+    if (it.deudaAuto !== undefined && it.actualizado) t += `\nDeuda consultada en el sitio de pago: <b>${$(it.deudaAuto)}</b> (${fmtActualizado(it.actualizado)})${it.deudaAuto === 0 ? " — sin deuda" : ""}`;
+    const cp = comoPagar(it); if (cp) t += "\n" + cp;
+    return t;
+  };
+  R.comoPagar = (concepto) => {
+    const { p } = infoPeriodo(keyActual()); const r = buscarConceptoEn(p, concepto) || periodos().map(x => buscarConceptoEn(x.p, concepto)).find(Boolean);
+    if (!r) return `No encuentro datos de pago de <b>${esc(concepto)}</b>.`;
+    return `<b>${esc(concepto)}</b>\n` + (comoPagar(r.item) || "No tiene número de cliente ni sitio de pago registrado.");
+  };
+  R.pendientes = (key) => {
+    const { p } = infoPeriodo(key); const l = pendientes(p);
+    if (!l.length) return `En ${p.nombre} está todo pagado ✅`;
+    const tot = l.reduce((a, x) => a + x.monto, 0);
+    return `Pendiente en <b>${p.nombre}</b> (${$(tot)} en total):\n` + l.map(x => `• ${esc(x.concepto)} — ${$(x.monto)}${x.grupo !== "Hogar" ? " (" + esc(x.grupo) + ")" : ""}`).join("\n");
+  };
+  R.pagados = (key) => {
+    const { p } = infoPeriodo(key); const l = pagados(p);
+    if (!l.length) return `En ${p.nombre} todavía no hay nada marcado como pagado.`;
+    return `Pagado en <b>${p.nombre}</b> (${$(l.reduce((a, x) => a + x.monto, 0))}):\n` + l.map(x => `• ${esc(x.concepto)} — ${$(x.monto)}${x.grupo !== "Hogar" ? " (" + esc(x.grupo) + ")" : ""}`).join("\n");
+  };
+  R.resumen = (key) => {
+    const { p } = infoPeriodo(key); const t = totalesPeriodo(p); const pend = pendientes(p);
+    return `<b>Resumen ${p.nombre}</b>
+Ingresos: <b>${$(p.ingresos)}</b>
+Gastos: <b>${$(p.gastosTotal)}</b> (${Math.round(p.gastosTotal / p.ingresos * 100)}% de los ingresos)
+Saldo: <b>${$(t.saldo)}</b>
+Ahorro obligatorio (50% del superávit): <b>${$(t.ahorro)}</b> · Disponible: ${$(t.disponible)}
+Gastos por categoría:\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.monto)}`).join("\n") +
+      `\nCuentas pendientes: ${pend.length ? pend.length + " (" + $(pend.reduce((a, x) => a + x.monto, 0)) + ")" : "ninguna ✅"}`;
+  };
+  R.ingresos = (key) => { const { p } = infoPeriodo(key); return `Ingresos de ${p.nombre}: <b>${$(p.ingresos)}</b>`; };
+  R.gastos = (key) => { const { p } = infoPeriodo(key); return `Gastos de ${p.nombre}: <b>${$(p.gastosTotal)}</b>\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.monto)}`).join("\n"); };
+  R.saldo = (key) => { const { p } = infoPeriodo(key); const t = totalesPeriodo(p); return `Saldo de ${p.nombre}: <b>${$(t.saldo)}</b> (ingresos ${$(p.ingresos)} − gastos ${$(p.gastosTotal)})`; };
+  R.ahorro = (key) => { const { p } = infoPeriodo(key); const t = totalesPeriodo(p); return `Ahorro obligatorio de ${p.nombre}: <b>${$(t.ahorro)}</b>\nSuperávit: ${$(t.sup)} · Disponible: ${$(t.disponible)}`; };
+  R.fondo = (nombre, key) => {
+    const { p } = infoPeriodo(key); const f = (p.fondos || []).find(x => norm(x.nombre).includes(nombre));
+    if (!f) return `No hay fondo de ${esc(cap(nombre))} en ${p.nombre}.`;
+    const items = f.items || []; const usado = items.reduce((a, x) => a + x.monto, 0);
+    return `<b>${esc(f.nombre)}</b> en ${p.nombre}: ${$(f.monto)} asignado` + (items.length ? `\nGastos fijos (${$(usado)}), quedan ${$(f.monto - usado)}:\n` + items.map(x => `• ${esc(x.concepto)} — ${$(x.monto)} · ${estado(x)}`).join("\n") : "");
+  };
+  R.categoria = (cat, key) => { const { p } = infoPeriodo(key); const g = (p.gastos || []).find(x => x.cat === cat); return g ? `${esc(cat)} en ${p.nombre}: <b>${$(g.monto)}</b>` : `No hay gasto "${esc(cat)}" en ${p.nombre}.`; };
+
+  function serie(concepto, cat, lista){
+    return lista.map(x => {
+      let v = null;
+      if (concepto) { const r = buscarConceptoEn(x.p, concepto); if (r) v = r.item.monto; }
+      else if (cat) { const g = (x.p.gastos || []).find(y => y.cat === cat); if (g) v = g.monto; }
+      return { x, v };
+    }).filter(e => e.v !== null);
+  }
+  R.historial = (concepto, cat, anio) => {
+    let lista = anio ? periodos().filter(x => x.anio === anio) : periodosHastaHoy();
+    const s = serie(concepto, cat, lista); const nom = concepto || cat;
+    if (!s.length) return `No encuentro datos de ${esc(nom)}${anio ? " en " + anio : ""}.`;
+    return `<b>${esc(nom)}</b> por mes${anio ? " (" + anio + ")" : ""}:\n` + s.map(e => `• ${e.x.p.nombre}: ${$(e.v)}${concepto ? (buscarConceptoEn(e.x.p, concepto).item.pagado ? " ✅" : "") : ""}`).join("\n");
+  };
+  R.promedio = (concepto, cat) => {
+    const s = serie(concepto, cat, periodosHastaHoy()); const nom = concepto || cat;
+    if (!s.length) return `No encuentro datos de ${esc(nom)}.`;
+    const vs = s.map(e => e.v); const prom = vs.reduce((a, b) => a + b, 0) / vs.length;
+    const max = s.reduce((a, b) => b.v > a.v ? b : a), min = s.reduce((a, b) => b.v < a.v ? b : a);
+    return `<b>${esc(nom)}</b> (${s.length} meses hasta hoy)\nPromedio: <b>${$(prom)}</b>\nMáximo: ${$(max.v)} (${max.x.p.nombre})\nMínimo: ${$(min.v)} (${min.x.p.nombre})`;
+  };
+  R.totalAnio = (concepto, cat, anio) => {
+    const s = serie(concepto, cat, periodos().filter(x => x.anio === anio)); const nom = concepto || cat || "gastos";
+    if (!concepto && !cat) { const l = periodos().filter(x => x.anio === anio); if (!l.length) return `No hay meses de ${anio}.`; const g = l.reduce((a, x) => a + x.p.gastosTotal, 0), i = l.reduce((a, x) => a + x.p.ingresos, 0); return `<b>${anio}</b> (${l.length} meses en la app)\nIngresos: ${$(i)}\nGastos: ${$(g)}\nSaldo: ${$(i - g)}`; }
+    if (!s.length) return `No hay datos de ${esc(nom)} en ${anio}.`;
+    return `Total <b>${esc(nom)}</b> en ${anio}: <b>${$(s.reduce((a, e) => a + e.v, 0))}</b> (${s.length} meses)`;
+  };
+  R.deudaAuto = () => {
+    const { p } = infoPeriodo(keyActual());
+    const l = (p.cuentas || []).filter(c => c.actualizado);
+    if (!l.length) return "Todavía no se han cargado los montos consultados automáticamente (cuentas-auto.json). Vuelve a preguntar en unos segundos.";
+    return `Deuda consultada en los sitios de pago:\n` + l.map(c => `• ${esc(c.concepto)}: <b>${$(c.deudaAuto)}</b>${c.deudaAuto === 0 ? " (sin deuda)" : ""} — ${fmtActualizado(c.actualizado)}`).join("\n") + `\nSe actualiza automáticamente cada semana.`;
+  };
+
+  // documentos
+  function docsDe(persona){ return (DOCUMENTOS[persona] || []).map(d => ({ ...d, persona })); }
+  const liquido = (d) => { const m = (d.nota || "").match(/\$[\d.]+/); return m ? Number(m[0].replace(/[$.]/g, "")) : null; };
+  R.documentos = (q) => {
+    const persona = tiene(q, "loreto") ? "loreto" : (tiene(q, "victor", "vic") ? "victor" : null);
+    const key = detectarPeriodo(q); const anio = detectarAnio(q);
+    let docs = persona ? docsDe(persona) : [...docsDe("victor"), ...docsDe("loreto")];
+    let mesTxt = null;
+    if (key && !key.startsWith("__no__")) { const i = infoPeriodo(key); mesTxt = cap(MESES[i.mes]) + " " + i.anio; }
+    else if (key) { const t = key.replace("__no__", ""); const m = t.match(/^([a-z]+)(\d{4})?$/); mesTxt = cap(m[1]) + (m[2] ? " " + m[2] : ""); }
+    if (mesTxt) docs = docs.filter(d => norm(d.nombre).includes(norm(mesTxt)) || (!anio && norm(d.nombre).includes(norm(mesTxt.split(" ")[0]))));
+    else if (anio) docs = docs.filter(d => d.nombre.includes(String(anio)));
+    if (!docs.length) return `No encontré documentos${persona ? " de " + cap(persona) : ""}${mesTxt ? " de " + mesTxt : ""}${anio && !mesTxt ? " de " + anio : ""}.`;
+    let t = docs.map(d => `• <b>${cap(d.persona === "victor" ? "Víctor" : "Loreto")}</b> · ${esc(d.nombre)}${d.nota ? " — " + esc(d.nota) : ""}`).join("\n");
+    const montos = docs.map(liquido).filter(x => x !== null);
+    if (montos.length > 1 && contiene(q, "sueldo", "liquid", "total", "promedio", "gana")) t += `\nTotal: ${$(montos.reduce((a, b) => a + b, 0))} · Promedio: ${$(montos.reduce((a, b) => a + b, 0) / montos.length)}`;
+    return t + `\nLos PDF están en <b>Documentos Adjuntos</b>.`;
+  };
+  R.proyectos = () => Object.entries(PROYECTOS).map(([k, l]) => `<b>${k === "victor" ? "Víctor" : "Loreto"}:</b> ${l.map(x => esc(x.nombre)).join(", ")}`).join("\n");
+
+  // inventario y compras
+  R.inventario = (q, tipo) => {
+    const tipos = tipo ? [tipo] : Object.keys(INVENTARIO);
+    const palabras = q.split(" ").filter(w => w.length > 2 && !STOP.has(w));
+    let res = [];
+    tipos.forEach(t => (INVENTARIO[t] || []).forEach(it => { const n = norm(it.nombre).replace(/h/g, ""); if (!palabras.length || palabras.some(w => n.includes(w.replace(/s$/, "").replace(/h/g, "")))) res.push({ ...it, t }); }));
+    if (!res.length) return palabras.length ? `No hay "${esc(palabras.join(" "))}" en el inventario.` : "El inventario está vacío.";
+    const total = res.reduce((a, x) => a + (x.monto || 0) * (x.cantidad || 1), 0);
+    const lim = res.slice(0, 25);
+    return `${palabras.length ? "Encontré en el inventario" : "Inventario" + (tipo ? " de " + tipo : "")} (${res.length} ítems, ${$(total)} en total):\n` + lim.map(x => `• ${esc(x.nombre)} × ${x.cantidad}${x.monto ? " — " + $(x.monto) + " c/u" : ""}${x.fecha ? " (" + esc(x.fecha) + ")" : ""}`).join("\n") + (res.length > 25 ? `\n… y ${res.length - 25} más.` : "");
+  };
+  const precioCompra = (it) => { const k = Object.keys(PRECIOS_EDITADOS || {}).find(k => k.endsWith("|" + it.nombre)); return (k && PRECIOS_EDITADOS[k]) || it.precio || null; };
+  R.compras = (q) => {
+    const m = q.match(/semana (\d)/);
+    const sems = m ? COMPRAS_SEMANALES.filter(s => s.numero === Number(m[1])) : COMPRAS_SEMANALES;
+    if (!sems.length) return `No hay semana ${m[1]} en la lista de compras.`;
+    if (!m) return `Lista de compras (minuta de octubre 2026):\n` + sems.map(s => `• <b>Semana ${s.numero}</b>: ${esc(s.fechasMinuta.split(" (")[0])} · compra ${esc(s.fechaCompra)} · ${$(s.totalConPrecio)} cotizado${s.porCotizar ? ", " + s.porCotizar + " ítems por cotizar" : ""}`).join("\n") + `\nPregunta "compras de la semana 2" para ver el detalle.`;
+    const s = sems[0];
+    return `<b>Semana ${s.numero}</b> · ${esc(s.fechasMinuta)}\nCompra: ${esc(s.fechaCompra)} · Total cotizado: ${$(s.totalConPrecio)}\n` + s.categorias.map(c => `<b>${esc(c.nombre)}</b>\n` + c.items.map(it => { const pr = precioCompra(it); return `• ${esc(it.nombre)} ${esc(it.cantidad || "")}${pr ? " — " + $(pr) : " — por cotizar"}`; }).join("\n")).join("\n");
+  };
+  R.precioProducto = (q) => {
+    const palabras = q.split(" ").filter(w => w.length > 2 && !STOP.has(w));
+    const res = [];
+    COMPRAS_SEMANALES.forEach(s => s.categorias.forEach(c => c.items.forEach(it => { if (palabras.some(w => norm(it.nombre).includes(w.replace(/s$/, "")))) res.push({ s, it }); })));
+    (INVENTARIO.alimentos || []).concat(INVENTARIO.productos || []).forEach(it => { if (palabras.some(w => norm(it.nombre).includes(w.replace(/s$/, "")))) res.push({ inv: it }); });
+    if (!res.length) return null;
+    return res.slice(0, 12).map(r => r.inv ? `• ${esc(r.inv.nombre)} — ${$(r.inv.monto)} c/u (inventario, ${esc(r.inv.fecha || "")})` : `• ${esc(r.it.nombre)} ${esc(r.it.cantidad || "")} — ${precioCompra(r.it) ? $(precioCompra(r.it)) : "por cotizar"} (compras semana ${r.s.numero})`).join("\n");
+  };
+
+  // nutrición
+  function minutaDe(fecha){
+    const key = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
+    return MINUTAS[key] || MINUTAS_POR_DIA[fecha.getDate()] || null;
+  }
+  R.minuta = (q) => {
+    const hoy = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+    let f = new Date(hoy);
+    if (tiene(q, "manana")) f.setDate(f.getDate() + 1);
+    else if (tiene(q, "ayer")) f.setDate(f.getDate() - 1);
+    const d = q.match(/dia (\d{1,2})/); if (d) f.setDate(Number(d[1]));
+    let txt = minutaDe(f);
+    if (!txt) return "No hay minuta para ese día.";
+    const comidas = { desayuno: "desayuno", almuerzo: "almuerzo", colacion: "colación", once: "once", cena: "cena" };
+    const pedida = Object.keys(comidas).find(c => q.includes(c) || (c === "almuerzo" && q.includes("almorz")));
+    const fechaTxt = `${f.getDate()} de ${MESES[f.getMonth()]}`;
+    if (pedida) { const parte = txt.split(" · ").filter(x => norm(x).startsWith(pedida === "cena" ? "once" : pedida)); if (parte.length) return `${cap(fechaTxt)} — ${parte.map(esc).join("\n")}`; }
+    return `<b>Minuta ${fechaTxt}</b>\n` + txt.split(" · ").map(x => "• " + esc(x)).join("\n") + (typeof MINUTAS_NOTA_GENERAL === "string" ? `\n<i>${esc(MINUTAS_NOTA_GENERAL)}</i>` : "");
+  };
+
+  // bebé
+  R.embarazo = () => {
+    const e = window.HOGAR_EMBARAZO; if (!e) return "No encuentro los datos del embarazo.";
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const dia = 864e5;
+    const dc = Math.floor((hoy - e.concepcion) / dia); const sem = Math.max(0, Math.floor((dc + 14) / 7)); const rest = Math.ceil((e.parto - hoy) / dia);
+    const f = (d) => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+    return `Fecha probable de parto: <b>${f(e.parto)}</b>\nConcepción estimada: ${f(e.concepcion)}\nSemanas de embarazo: <b>${dc >= 0 ? sem : "—"}</b>\n${rest > 0 ? rest + " días restantes" : rest === 0 ? "¡Es hoy!" : "Ya nació 🎉"}`;
+  };
+  R.bebe = (q) => {
+    const L = window.HOGAR_LISTA_BEBE; if (!L) return "No encuentro la lista del bebé.";
+    let comprado = {}; try { comprado = JSON.parse(localStorage.getItem("hogar_bebe_comprado") || "{}"); } catch (e) {}
+    let precios = {}; try { precios = JSON.parse(localStorage.getItem("hogar_bebe_precios") || "{}"); } catch (e) {}
+    let tot = 0, ya = 0, pend = [];
+    L.forEach(c => c.items.forEach(it => { const k = `${c.categoria}|${it.nombre}`; const pr = Number(precios[k]) || it.precio || 0; tot += pr; if (comprado[k]) ya += pr; else pend.push({ ...it, pr, cat: c.categoria }); }));
+    let t = `<b>Lista del bebé</b>\nPresupuesto estimado: <b>${$(tot)}</b>\nYa comprado: ${$(ya)} · Falta: <b>${$(tot - ya)}</b> (${pend.length} ítems)`;
+    if (contiene(q, "falta", "pendiente", "comprar", "lista", "que")) t += "\n" + pend.slice(0, 20).map(x => `• ${esc(x.nombre)} (${esc(x.cantidad)}) — ${$(x.pr)}${x.mensual ? "/mes" : ""}`).join("\n") + (pend.length > 20 ? `\n… y ${pend.length - 20} más.` : "");
+    return t;
+  };
+
+  // búsqueda general
+  const STOP = new Set("que cual cuales cuanto cuanta cuantos cuantas como cuando donde quien para por con sin los las del una uno unos unas este esta ese esa mes año ano hay tengo tenemos tiene me mi mis de la el en y o a es son fue sale cuesta debo debemos pagar pago pague hoy dime muestrame ver quiero saber sobre algo dato datos inventario precio precios valor queda quedan".split(" "));
+  function buscarTodo(q){
+    const palabras = q.split(" ").filter(w => w.length > 2 && !STOP.has(w)); if (!palabras.length) return null;
+    const hits = [];
+    const prueba = (texto, linea) => { const n = norm(texto); if (palabras.every(w => n.includes(w))) hits.push(linea); };
+    periodos().forEach(({ p }) => {
+      (p.cuentas || []).forEach(c => prueba(c.concepto + " " + (c.nota || "") + " " + (c.id || ""), `${p.nombre} · ${c.concepto}: ${$(c.monto)} ${c.pagado ? "✅" : "⏳"}`));
+      (p.fondos || []).forEach(f => (f.items || []).forEach(it => prueba(f.nombre + " " + it.concepto + " " + (it.nota || ""), `${p.nombre} · ${f.nombre} · ${it.concepto}: ${$(it.monto)} ${it.pagado ? "✅" : "⏳"}`)));
+      (p.gastos || []).forEach(g => prueba(g.cat, `${p.nombre} · gasto ${g.cat}: ${$(g.monto)}`));
+    });
+    ["victor", "loreto"].forEach(k => docsDe(k).forEach(d => prueba(k + " " + d.nombre + " " + (d.nota || ""), `Documento ${k === "victor" ? "Víctor" : "Loreto"} · ${d.nombre}${d.nota ? " — " + d.nota : ""}`)));
+    Object.entries(INVENTARIO).forEach(([t, l]) => l.forEach(it => prueba(it.nombre, `Inventario (${t}) · ${it.nombre} × ${it.cantidad} — ${$(it.monto)} c/u`)));
+    COMPRAS_SEMANALES.forEach(s => s.categorias.forEach(c => c.items.forEach(it => prueba(it.nombre, `Compras semana ${s.numero} · ${it.nombre} ${it.cantidad || ""} — ${precioCompra(it) ? $(precioCompra(it)) : "por cotizar"}`))));
+    Object.entries(MINUTAS_POR_DIA).forEach(([d, t]) => prueba(t, `Minuta día ${d}: ${t.slice(0, 120)}…`));
+    (window.HOGAR_LISTA_BEBE || []).forEach(c => c.items.forEach(it => prueba(c.categoria + " " + it.nombre, `Bebé · ${it.nombre} — ${$(it.precio)}`)));
+    Object.entries(PROYECTOS).forEach(([k, l]) => l.forEach(x => prueba(x.nombre, `Proyecto de ${k === "victor" ? "Víctor" : "Loreto"}: ${x.nombre}`)));
+    if (!hits.length) return null;
+    const uniq = [...new Set(hits)];
+    return `Encontré esto sobre "<b>${esc(palabras.join(" "))}</b>":\n` + uniq.slice(0, 15).map(h => "• " + esc(h)).join("\n") + (uniq.length > 15 ? `\n… y ${uniq.length - 15} resultados más. Sé más específico (ej. agrega el mes).` : "");
+  }
+
+  // ---------- motor ----------
+  function responder(pregunta){
+    const q = norm(pregunta);
+    if (!q) return R.ayuda();
+    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey)\b/.test(q) && q.split(" ").length <= 3) return `¡Hola${typeof usuarioSeleccionado === "string" && usuarioSeleccionado ? " " + esc(usuarioSeleccionado) : ""}! Pregúntame lo que quieras de la app: cuentas, gastos, liquidaciones, inventario, minuta o el bebé. Escribe "ayuda" para ver ejemplos.`;
+    if (tiene(q, "gracias")) return "¡De nada! 😊";
+    if (tiene(q, "ayuda", "help", "que puedes hacer", "que sabes") || q.includes("que puedes")) return R.ayuda();
+
+    const per = detectarPeriodo(q);
+    if (per && per.startsWith("__no__") && !contiene(q, "liquid", "sueldo", "document", "boleta", "minuta")) return R.periodoNoExiste(per.replace("__no__", ""));
+    const key = per && !per.startsWith("__no__") ? per : keyActual();
+    const anio = detectarAnio(q);
+    const concepto = detectarConcepto(q);
+    const cat = !concepto ? detectarCategoriaGasto(q) : null;
+
+    // bebé / embarazo
+    if (contiene(q, "parto", "embarazo", "gestacion", "nace", "nacimiento", "semanas de")) return R.embarazo();
+    if (contiene(q, "bebe", "guagua")) return R.bebe(q);
+    // nutrición
+    if (contiene(q, "minuta", "almorz", "almuerzo", "desayuno", "colacion", "comemos", "comida de") || tiene(q, "once", "cena")) return R.minuta(q);
+    // documentos
+    if (contiene(q, "liquidacion", "liquidaciones", "sueldo", "documento", "remuneracion", "gana", "salario")) return R.documentos(q);
+    if (tiene(q, "proyecto", "proyectos")) return R.proyectos();
+    // compras
+    if (contiene(q, "por comprar", "lista de compra", "compras", "supermercado") || /semana \d/.test(q)) return R.compras(q);
+    if ((tiene(q, "inventario", "despensa") || contiene(q, "tengo ", "tenemos ", "queda de", "quedan ")) && !contiene(q, "pagar", "pago", "deb", "deud")) {
+      if (!concepto) return R.inventario(q.replace(/inventario de|inventario|despensa|alimentos|productos/g, " ").trim(), tiene(q, "productos") ? "productos" : (tiene(q, "alimentos") ? "alimentos" : null));
+    }
+    // deuda consultada automáticamente
+    if (contiene(q, "deuda actual", "actualiz", "consultad", "sitio de pago", "automatic")) return R.deudaAuto();
+
+    // finanzas con concepto o categoría
+    if (concepto || cat) {
+      if (contiene(q, "historial", "por mes", "cada mes", "todos los meses", "evolucion")) return R.historial(concepto, cat, anio);
+      if (contiene(q, "promedio", "media", "normalmente", "en general")) return R.promedio(concepto, cat);
+      if (contiene(q, "total", "suma", "en el ano", "anual") && anio && !per) return R.totalAnio(concepto, cat, anio);
+      if (concepto && contiene(q, "numero", "cliente", "servicio", "como pago", "como se paga", "donde pago", "donde se paga", "id ", "rut", "cuenta rut", "link", "pagina")) return R.comoPagar(concepto);
+      if (concepto) return R.monto(concepto, key);
+      return R.categoria(cat, key);
+    }
+    if (tiene(q, "loreto", "victor") && contiene(q, "fondo", "cuenta", "plan", "gastos de", "mensual")) return R.fondo(tiene(q, "loreto") ? "loreto" : "victor", key);
+
+    // finanzas generales
+    if (contiene(q, "falta", "pendiente", "por pagar", "que pagar", "hay que pagar", "debo", "debemos", "sin pagar", "adeud")) return R.pendientes(key);
+    if (contiene(q, "pague", "pagado", "pagamos", "pagadas", "pagados")) return R.pagados(key);
+    if (contiene(q, "ahorro", "ahorrar")) return R.ahorro(key);
+    if (contiene(q, "saldo", "sobra", "superavit", "queda del mes", "disponible")) return R.saldo(key);
+    if (contiene(q, "ingreso", "entrada")) return anio && !per ? R.totalAnio(null, null, anio) : R.ingresos(key);
+    if (contiene(q, "gasto", "gastamos", "gaste")) return anio && !per ? R.totalAnio(null, null, anio) : R.gastos(key);
+    if (contiene(q, "resumen", "como vamos", "como estamos", "finanzas", "balance")) return R.resumen(key);
+    if (anio && !per) return R.totalAnio(null, null, anio);
+    if (per) return R.resumen(key);
+    if (tiene(q, "loreto", "victor")) return R.fondo(tiene(q, "loreto") ? "loreto" : "victor", key);
+
+    // precio de un producto
+    if (contiene(q, "precio", "cuesta", "vale", "valor")) { const r = R.precioProducto(q); if (r) return r; }
+    // búsqueda general
+    const b = buscarTodo(q); if (b) return b;
+    return `No encontré nada sobre eso en la app 🤔. Prueba con otras palabras o escribe "ayuda" para ver lo que puedo responder.`;
+  }
+  window.asistenteResponder = responder; // para pruebas
+
+  // ---------- interfaz ----------
+  const fab = document.getElementById("asisFab"), panel = document.getElementById("asisPanel");
+  const msgs = document.getElementById("asisMsgs"), input = document.getElementById("asisInput");
+  function agregar(html, quien){
+    const d = document.createElement("div"); d.className = "asis-msg " + quien;
+    if (quien === "user") d.textContent = html; else d.innerHTML = html;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  }
+  function preguntar(t){
+    if (!t.trim()) return;
+    agregar(t, "user");
+    let r; try { r = responder(t); } catch (e) { console.error(e); r = "Uy, tuve un problema leyendo esos datos. Intenta preguntarlo de otra forma."; }
+    setTimeout(() => agregar(r, "bot"), 120);
+  }
+  const SUGERENCIAS = ["¿Qué falta por pagar?", "Resumen del mes", "¿Cuánto es la luz?", "Deuda actual", "Liquidaciones de Loreto", "Minuta de hoy", "Fecha de parto", "Ayuda"];
+  const chips = document.getElementById("asisChips");
+  SUGERENCIAS.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.onclick = () => preguntar(s); chips.appendChild(b); });
+  let iniciado = false;
+  function abrir(){
+    panel.style.display = ""; fab.style.display = "none";
+    if (!iniciado) { iniciado = true; agregar(`¡Hola! Soy la asistente del hogar. Conozco las cuentas, gastos e ingresos de cada mes (${PERIODOS[Object.keys(PERIODOS)[0]].nombre} a ${PERIODOS[Object.keys(PERIODOS).slice(-1)[0]].nombre}), liquidaciones, inventario, compras, minuta y datos del bebé. ¿Qué quieres saber?`, "bot"); }
+    setTimeout(() => input.focus(), 50);
+  }
+  function cerrar(){ panel.style.display = "none"; fab.style.display = ""; }
+  fab.onclick = abrir;
+  document.getElementById("asisCerrar").onclick = cerrar;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.style.display !== "none") cerrar(); });
+  document.getElementById("asisForm").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; preguntar(t); });
+})();
+</script>
+
 </body>
 </html>
