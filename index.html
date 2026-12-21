@@ -5297,14 +5297,42 @@ async function exportarListaComprasPdf(seleccion){
   .asis-chips button:hover{border-color:var(--orange);color:var(--text);}
   .asis-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);}
   .asis-form input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;}
+  .asis-head-btns{display:flex;gap:6px;}
+  .asis-head button.on{border-color:var(--orange);color:var(--orange);}
+  .asis-voz-cfg{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:12px;background:var(--bg);}
+  .asis-voz-cfg label{display:flex;flex-direction:column;gap:4px;color:var(--text-muted);font-weight:700;}
+  .asis-voz-cfg input,.asis-voz-cfg select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 8px;font-size:13px;font-weight:400;}
+  .asis-voz-cfg .fila{display:flex;gap:8px;flex-wrap:wrap;}
+  .asis-voz-cfg .fila button{background:none;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;}
+  .asis-voz-cfg .fila button.prim{background:var(--orange);color:#1a1200;border-color:var(--orange);font-weight:800;}
+  .asis-voz-cfg .nota{color:var(--text-muted);font-size:11px;line-height:1.4;}
+  .asis-voz-cfg .estado{font-size:11px;min-height:14px;}
+  .asis-play{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;padding:2px 0 0;display:block;}
+  .asis-play:hover{color:var(--orange);}
   .asis-form button{background:var(--orange);color:#1a1200;border:none;border-radius:8px;padding:0 14px;font-weight:800;cursor:pointer;}
 </style>
 
 <button class="asis-fab" id="asisFab" type="button" aria-label="Abrir asistente">✦ Asistente</button>
 <div class="asis-panel" id="asisPanel" style="display:none" role="dialog" aria-label="Asistente del hogar">
   <div class="asis-head">
-    <div><b>Asistente del hogar</b><small>Responde con los datos de la app · sin internet</small></div>
-    <button type="button" id="asisCerrar" aria-label="Cerrar">×</button>
+    <div><b>Asistente del hogar</b><small>Responde con los datos de la app</small></div>
+    <div class="asis-head-btns">
+      <button type="button" id="asisVozToggle" aria-label="Activar o desactivar voz" title="Voz">🔇</button>
+      <button type="button" id="asisVozCfgBtn" aria-label="Configurar voz" title="Configurar voz">⚙</button>
+      <button type="button" id="asisCerrar" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+  <div class="asis-voz-cfg" id="asisVozCfg" style="display:none">
+    <b style="font-size:13px;color:var(--text)">Voz de ElevenLabs</b>
+    <label>API key<input id="asisElKey" type="password" placeholder="sk_…" autocomplete="off"></label>
+    <label>Voice ID<input id="asisElVoz" type="text" placeholder="ej: 21m00Tcm4TlvDq8ikWAM" autocomplete="off"></label>
+    <label>Modelo<select id="asisElModelo">
+      <option value="eleven_multilingual_v2">Multilingual v2 (mejor calidad)</option>
+      <option value="eleven_flash_v2_5">Flash v2.5 (más rápido, mitad de créditos)</option>
+    </select></label>
+    <div class="fila"><button type="button" class="prim" id="asisElGuardar">Guardar</button><button type="button" id="asisElProbar">Probar voz</button><button type="button" id="asisElBorrar">Borrar</button></div>
+    <div class="estado" id="asisElEstado"></div>
+    <div class="nota">Se guarda solo en este navegador, nunca en el repo. Sin clave, la asistente usa la voz del navegador. Cada respuesta leída gasta créditos de tu cuenta ElevenLabs.</div>
   </div>
   <div class="asis-msgs" id="asisMsgs"></div>
   <div class="asis-chips" id="asisChips"></div>
@@ -5693,16 +5721,90 @@ Gastos por categoría:\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.
   // ---------- interfaz ----------
   const fab = document.getElementById("asisFab"), panel = document.getElementById("asisPanel");
   const msgs = document.getElementById("asisMsgs"), input = document.getElementById("asisInput");
+  // ---------- voz (ElevenLabs o voz del navegador) ----------
+  const LS = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const vozCfg = () => ({ key: LS.get("asis_el_key") || "", voz: LS.get("asis_el_voz") || "", modelo: LS.get("asis_el_modelo") || "eleven_multilingual_v2" });
+  let vozOn = LS.get("asis_voz_on") === "1";
+  const audioEl = new Audio(); audioEl.preload = "auto";
+  const SILENCIO = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  let audioDesbloqueado = false;
+  function desbloquearAudio(){ if (audioDesbloqueado) return; audioDesbloqueado = true; try { audioEl.src = SILENCIO; audioEl.play().catch(() => {}); } catch (e) {} }
+  const cacheAudio = new Map();
+  function textoParaVoz(html){
+    const d = document.createElement("div"); d.innerHTML = html.replace(/\n/g, ". ");
+    let t = d.textContent.replace(/[•✅⏳🎉🤔😊✦]/g, " ").replace(/\$\s?([\d.]+)/g, (m, n) => n.replace(/\./g, "") + " pesos").replace(/\s*·\s*/g, ", ").replace(/N°/g, "número de").replace(/\//g, " o ").replace(/ — /g, ", ").replace(/\s+/g, " ").replace(/(\. )+/g, ". ").trim();
+    if (t.length > 700) t = t.slice(0, 700).replace(/[^.]*$/, "") + " El resto está en la pantalla.";
+    return t;
+  }
+  function detenerVoz(){ try { audioEl.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+  function vozNavegador(t){
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(t); u.lang = "es-CL";
+    const v = speechSynthesis.getVoices().find(v => /^es(-|_)CL/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
+    if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  async function hablar(html, forzar){
+    if (!vozOn && !forzar) return;
+    const t = textoParaVoz(html); if (!t) return;
+    detenerVoz();
+    const c = vozCfg();
+    if (!c.key || !c.voz) { vozNavegador(t); return; }
+    const ck = c.voz + "|" + c.modelo + "|" + t;
+    try {
+      let url = cacheAudio.get(ck);
+      if (!url) {
+        const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(c.voz)}?output_format=mp3_44100_128`, {
+          method: "POST", headers: { "xi-api-key": c.key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+          body: JSON.stringify({ text: t, model_id: c.modelo })
+        });
+        if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.detail && (j.detail.message || j.detail.status)) || ""; } catch (e) {} throw new Error("ElevenLabs " + r.status + (m ? ": " + m : "")); }
+        url = URL.createObjectURL(await r.blob()); cacheAudio.set(ck, url);
+      }
+      audioEl.src = url; await audioEl.play();
+      return true;
+    } catch (e) {
+      console.warn(e); estadoVoz("⚠ " + e.message + " — usando la voz del navegador.", true); vozNavegador(t); return false;
+    }
+  }
+  function estadoVoz(txt, error){ const el = document.getElementById("asisElEstado"); el.textContent = txt; el.style.color = error ? "var(--red, #ef4444)" : "var(--green, #22c55e)"; }
+  function pintarToggle(){ const b = document.getElementById("asisVozToggle"); b.textContent = vozOn ? "🔊" : "🔇"; b.classList.toggle("on", vozOn); b.title = vozOn ? "Voz activada" : "Voz desactivada"; }
+  pintarToggle();
+  document.getElementById("asisVozToggle").onclick = () => { vozOn = !vozOn; LS.set("asis_voz_on", vozOn ? "1" : "0"); pintarToggle(); if (vozOn) desbloquearAudio(); else detenerVoz(); };
+  document.getElementById("asisVozCfgBtn").onclick = () => {
+    const box = document.getElementById("asisVozCfg"); const abierto = box.style.display !== "none";
+    box.style.display = abierto ? "none" : ""; document.getElementById("asisVozCfgBtn").classList.toggle("on", !abierto);
+    if (!abierto) { const c = vozCfg(); document.getElementById("asisElKey").value = c.key; document.getElementById("asisElVoz").value = c.voz; document.getElementById("asisElModelo").value = c.modelo; estadoVoz(c.key && c.voz ? "Voz de ElevenLabs configurada en este navegador." : "Sin configurar: se usa la voz del navegador."); }
+  };
+  document.getElementById("asisElGuardar").onclick = () => {
+    const k = document.getElementById("asisElKey").value.trim(), v = document.getElementById("asisElVoz").value.trim();
+    LS.set("asis_el_key", k || null); LS.set("asis_el_voz", v || null); LS.set("asis_el_modelo", document.getElementById("asisElModelo").value);
+    cacheAudio.clear();
+    if (k && v) { vozOn = true; LS.set("asis_voz_on", "1"); pintarToggle(); estadoVoz("Guardado. La voz quedó activada."); } else estadoVoz("Faltan la API key o el Voice ID.", true);
+  };
+  document.getElementById("asisElProbar").onclick = async () => {
+    desbloquearAudio(); estadoVoz("Probando…");
+    const k = document.getElementById("asisElKey").value.trim(), v = document.getElementById("asisElVoz").value.trim();
+    if (k && v) { LS.set("asis_el_key", k); LS.set("asis_el_voz", v); LS.set("asis_el_modelo", document.getElementById("asisElModelo").value); }
+    const ok = await hablar("Hola, soy la asistente del hogar. Así suena mi voz.", true);
+    if (ok) estadoVoz("✓ La voz de ElevenLabs funciona.");
+  };
+  document.getElementById("asisElBorrar").onclick = () => { ["asis_el_key", "asis_el_voz", "asis_el_modelo"].forEach(k => LS.set(k, null)); document.getElementById("asisElKey").value = ""; document.getElementById("asisElVoz").value = ""; cacheAudio.clear(); estadoVoz("Borrado de este navegador."); };
+
   function agregar(html, quien){
     const d = document.createElement("div"); d.className = "asis-msg " + quien;
-    if (quien === "user") d.textContent = html; else d.innerHTML = html;
+    if (quien === "user") d.textContent = html; else {
+      d.innerHTML = html;
+      const b = document.createElement("button"); b.type = "button"; b.className = "asis-play"; b.textContent = "▶ Escuchar";
+      b.onclick = () => { desbloquearAudio(); hablar(html, true); }; d.appendChild(b);
+    }
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   }
   function preguntar(t){
     if (!t.trim()) return;
+    if (vozOn) desbloquearAudio();
     agregar(t, "user");
     let r; try { r = responder(t); } catch (e) { console.error(e); r = "Uy, tuve un problema leyendo esos datos. Intenta preguntarlo de otra forma."; }
-    setTimeout(() => agregar(r, "bot"), 120);
+    setTimeout(() => { agregar(r, "bot"); hablar(r); }, 120);
   }
   const SUGERENCIAS = ["¿Qué falta por pagar?", "Resumen del mes", "¿Cuánto es la luz?", "Deuda actual", "Liquidaciones de Loreto", "Minuta de hoy", "Fecha de parto", "Ayuda"];
   const chips = document.getElementById("asisChips");
@@ -5713,7 +5815,7 @@ Gastos por categoría:\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.
     if (!iniciado) { iniciado = true; agregar(`¡Hola! Soy la asistente del hogar. Conozco las cuentas, gastos e ingresos de cada mes (${PERIODOS[Object.keys(PERIODOS)[0]].nombre} a ${PERIODOS[Object.keys(PERIODOS).slice(-1)[0]].nombre}), liquidaciones, inventario, compras, minuta y datos del bebé. ¿Qué quieres saber?`, "bot"); }
     setTimeout(() => input.focus(), 50);
   }
-  function cerrar(){ panel.style.display = "none"; fab.style.display = ""; }
+  function cerrar(){ panel.style.display = "none"; fab.style.display = ""; detenerVoz(); }
   fab.onclick = abrir;
   document.getElementById("asisCerrar").onclick = cerrar;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.style.display !== "none") cerrar(); });
