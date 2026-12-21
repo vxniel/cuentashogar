@@ -437,11 +437,31 @@
     display:flex;align-items:center;gap:6px;
   }
   .reloj-chile .reloj-fecha{font-weight:400;color:var(--text-muted);}
+  .reloj-chile{cursor:pointer;user-select:none;}
+  .reloj-chile:hover{border-color:var(--orange);}
+  .reloj-cal{
+    position:fixed;bottom:56px;left:16px;z-index:1000;width:260px;max-width:calc(100vw - 32px);
+    background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);color:var(--text);font-size:12px;
+  }
+  .reloj-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .reloj-cal-head span{font-weight:800;font-size:13px;}
+  .reloj-cal-head span::first-letter{text-transform:uppercase;}
+  .reloj-cal-head button{background:none;border:1px solid var(--border);color:var(--text);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1;}
+  .reloj-cal-head button:hover{border-color:var(--orange);}
+  .reloj-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;}
+  .reloj-cal-grid .dow{color:var(--text-muted);font-weight:700;padding:4px 0;font-size:11px;}
+  .reloj-cal-grid .d{padding:6px 0;border-radius:6px;}
+  .reloj-cal-grid .d.hoy{background:var(--orange);color:#1a1200;font-weight:800;}
+  .reloj-cal-grid .d.finde{color:var(--text-muted);}
+  .reloj-cal-hoy{margin-top:8px;width:100%;background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;padding:6px;cursor:pointer;font-size:12px;}
+  .reloj-cal-hoy:hover{border-color:var(--orange);color:var(--text);}
 </style>
 </head>
 <body>
 
-<div class="reloj-chile" id="relojChile">--:--:--</div>
+<div class="reloj-chile" id="relojChile" role="button" tabindex="0" title="Ver calendario">--:--:--</div>
+<div class="reloj-cal" id="relojCal" style="display:none"></div>
 
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
@@ -3808,6 +3828,65 @@ function actualizarRelojChile(){
 }
 actualizarRelojChile();
 setInterval(actualizarRelojChile, 1000);
+
+// === Calendario desplegable al hacer clic en el reloj ===
+function fechaChileHoy(){
+  const t = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).split("-").map(Number);
+  return { y: t[0], m: t[1] - 1, d: t[2] };
+}
+let relojCalMes = null;
+function renderRelojCal(){
+  const box = document.getElementById("relojCal");
+  const hoy = fechaChileHoy();
+  const { y, m } = relojCalMes;
+  const nombreMes = new Date(y, m, 1).toLocaleDateString("es-CL", { month: "long" }) + " " + y;
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7; // lunes primero
+  const dias = new Date(y, m + 1, 0).getDate();
+  let html = `<div class="reloj-cal-head"><button type="button" data-nav="-1" aria-label="Mes anterior">&#8249;</button><span>${nombreMes}</span><button type="button" data-nav="1" aria-label="Mes siguiente">&#8250;</button></div><div class="reloj-cal-grid">`;
+  ["L","M","M","J","V","S","D"].forEach(d => html += `<div class="dow">${d}</div>`);
+  for (let i = 0; i < offset; i++) html += `<div></div>`;
+  for (let d = 1; d <= dias; d++) {
+    const col = (offset + d - 1) % 7;
+    const esHoy = y === hoy.y && m === hoy.m && d === hoy.d;
+    html += `<div class="d${esHoy ? " hoy" : ""}${col >= 5 ? " finde" : ""}">${d}</div>`;
+  }
+  html += `</div><button type="button" class="reloj-cal-hoy" data-hoy="1">Ir a hoy</button>`;
+  box.innerHTML = html;
+}
+function toggleRelojCal(){
+  const box = document.getElementById("relojCal");
+  if (box.style.display === "none") {
+    const h = fechaChileHoy(); relojCalMes = { y: h.y, m: h.m };
+    renderRelojCal(); box.style.display = "";
+  } else box.style.display = "none";
+}
+document.getElementById("relojChile").addEventListener("click", (e) => { e.stopPropagation(); toggleRelojCal(); });
+document.getElementById("relojChile").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRelojCal(); } });
+document.getElementById("relojCal").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const nav = e.target.closest("[data-nav]");
+  if (nav) {
+    const d = new Date(relojCalMes.y, relojCalMes.m + Number(nav.dataset.nav), 1);
+    relojCalMes = { y: d.getFullYear(), m: d.getMonth() }; renderRelojCal();
+  } else if (e.target.closest("[data-hoy]")) {
+    const h = fechaChileHoy(); relojCalMes = { y: h.y, m: h.m }; renderRelojCal();
+  }
+});
+document.addEventListener("click", () => { document.getElementById("relojCal").style.display = "none"; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("relojCal").style.display = "none"; });
+
+// === Finanzas siempre en el mes actual del calendario, aunque la app quede abierta al cambiar de mes ===
+let periodoCalendarioKey = obtenerPeriodoActualKey();
+function sincronizarMesActual(){
+  const k = obtenerPeriodoActualKey();
+  if (k === periodoCalendarioKey) return;
+  periodoCalendarioKey = k;
+  periodoKey = k;
+  const root = document.getElementById("appRoot");
+  if (root && root.style.display !== "none") render();
+}
+setInterval(sincronizarMesActual, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarMesActual(); });
 const COMPRAS_SEMANALES = [
   {
     "numero": 1,
