@@ -41,7 +41,7 @@
   }
   .period-dropdown{
     position:absolute;top:calc(100% + 6px);left:0;min-width:120px;z-index:50;
-    border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--card);
+    border:1px solid var(--border);border-radius:6px;overflow-y:auto;max-height:60vh;background:var(--card);
   }
   .period-dropdown button{
     display:block;width:100%;padding:8px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;
@@ -1110,12 +1110,782 @@ const PERIODOS = {
       { nombre: "Cuenta Hogar", monto: 0 },
     ],
   },
+  enero2027: {
+    label: "ENE 27", nombre: "Enero 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 300000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 300000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 709064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  febrero2027: {
+    label: "FEB 27", nombre: "Febrero 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 300000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 300000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 709064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  marzo2027: {
+    label: "MAR 27", nombre: "Marzo 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 300000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 300000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 709064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  abril2027: {
+    label: "ABR 27", nombre: "Abril 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  mayo2027: {
+    label: "MAY 27", nombre: "Mayo 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  junio2027: {
+    label: "JUN 27", nombre: "Junio 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  julio2027: {
+    label: "JUL 27", nombre: "Julio 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  agosto2027: {
+    label: "AGO 27", nombre: "Agosto 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  septiembre2027: {
+    label: "SEP 27", nombre: "Septiembre 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  octubre2027: {
+    label: "OCT 27", nombre: "Octubre 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  noviembre2027: {
+    label: "NOV 27", nombre: "Noviembre 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  diciembre2027: {
+    label: "DIC 27", nombre: "Diciembre 2027",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  enero2028: {
+    label: "ENE 28", nombre: "Enero 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  febrero2028: {
+    label: "FEB 28", nombre: "Febrero 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  marzo2028: {
+    label: "MAR 28", nombre: "Marzo 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  abril2028: {
+    label: "ABR 28", nombre: "Abril 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  mayo2028: {
+    label: "MAY 28", nombre: "Mayo 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  junio2028: {
+    label: "JUN 28", nombre: "Junio 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  julio2028: {
+    label: "JUL 28", nombre: "Julio 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  agosto2028: {
+    label: "AGO 28", nombre: "Agosto 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  septiembre2028: {
+    label: "SEP 28", nombre: "Septiembre 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  octubre2028: {
+    label: "OCT 28", nombre: "Octubre 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  noviembre2028: {
+    label: "NOV 28", nombre: "Noviembre 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
+  diciembre2028: {
+    label: "DIC 28", nombre: "Diciembre 2028",
+    cuentas: [
+      { concepto: "Luz", monto: 30900, id: "2943539", url: "https://sucursalvirtual.cge.cl/pago-en-linea", pagado: false },
+      { concepto: "Agua", monto: 13660, id: "60092334-K", url: "https://www.essbio.cl/PagoExpress", pagado: false },
+      { concepto: "Gas", monto: 24892, id: "713938328", url: "https://pago.gassur.cl/index.php/pago/pago-facil/", pagado: false },
+      { concepto: "Arriendo", monto: 220000, id: "785220-3", url: null, nota: "Transferencia a Cuenta RUT Nelson Sánchez", pagado: false },
+      { concepto: "Internet", monto: 15695, id: "201496861", url: "https://sencillito.com/pagos-de-la-factura?industriaId=17&convenioId=537", pagado: false },
+    ],
+    gastos: [
+      { cat: "Básicos", monto: 97934 },
+      { cat: "Arriendo", monto: 220000 },
+      { cat: "Movilización", monto: 80000 },
+      { cat: "Mercadería", monto: 210000 },
+      { cat: "Spotify", monto: 8250 },
+      { cat: "Netflix", monto: 12880 },
+    ],
+    ingresos: 1486084, gastosTotal: 629064,
+    fondos: [
+      { nombre: "Cuenta Loreto", monto: 139000, items: [
+        { concepto: "Plan Loreto", monto: 7990, id: "785220-3", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "Plan dental", monto: 15990, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Víctor", monto: 139000, items: [
+        { concepto: "Claude", monto: 19990, url: null, pagado: false },
+        { concepto: "Plan Víctor", monto: 4794, id: "20149686-1", url: "https://www.wom.cl/paga-aqui/", pagado: false },
+        { concepto: "PS Plus", monto: 8290, url: null, pagado: false },
+        { concepto: "EA Play", monto: 5520, url: null, pagado: false },
+      ] },
+      { nombre: "Cuenta Hogar", monto: 0 },
+    ],
+  },
 };
 
 function obtenerPeriodoActualKey(){
   const nombreMes = new Date().toLocaleDateString("es-CL", { timeZone: "America/Santiago", month: "long" })
     .toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const anioActual = new Date().toLocaleDateString("es-CL", { timeZone: "America/Santiago", year: "numeric" });
+  if (PERIODOS[nombreMes + anioActual]) return nombreMes + anioActual;
   if (PERIODOS[nombreMes]) return nombreMes;
   const keys = Object.keys(PERIODOS);
   return keys[keys.length - 1];
@@ -1989,7 +2759,9 @@ function render(){
     sg.appendChild(d);
   });
 
-  const evolucion = Object.values(PERIODOS).map(pp => ({
+  const keysPer = Object.keys(PERIODOS);
+  const hastaIdx = Math.max(keysPer.indexOf(obtenerPeriodoActualKey()), keysPer.indexOf(periodoKey));
+  const evolucion = keysPer.slice(0, hastaIdx + 1).map(k => PERIODOS[k]).map(pp => ({
     mes: pp.label, Ingresos: pp.ingresos, Gastos: pp.gastosTotal, Saldo: pp.ingresos - pp.gastosTotal
   }));
   drawLineChart(document.getElementById("lineChartWrap"), evolucion);
