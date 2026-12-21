@@ -5727,7 +5727,7 @@ Gastos por categoría:\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.
   const msgs = document.getElementById("asisMsgs"), input = document.getElementById("asisInput");
   // ---------- voz (ElevenLabs o voz del navegador) ----------
   const LS = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  const vozCfg = () => ({ key: LS.get("asis_el_key") || "", voz: LS.get("asis_el_voz") || "", modelo: LS.get("asis_el_modelo") || "eleven_multilingual_v2" });
+  const vozCfg = () => ({ key: LS.get("asis_el_key") || "", voz: LS.get("asis_el_voz") || "RRJMwJ0IylFbHjLAbjou", // voz "VXNIEL" de Víctor (el ID no es secreto; la API key sí) modelo: LS.get("asis_el_modelo") || "eleven_multilingual_v2" });
   let vozOn = LS.get("asis_voz_on") === "1";
   const audioEl = new Audio(); audioEl.preload = "auto";
   const SILENCIO = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
