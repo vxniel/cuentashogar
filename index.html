@@ -5309,6 +5309,9 @@ async function exportarListaComprasPdf(seleccion){
   .asis-voz-cfg .estado{font-size:11px;min-height:14px;}
   .asis-play{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;padding:2px 0 0;display:block;}
   .asis-play:hover{color:var(--orange);}
+  .asis-mic{background:none !important;border:1px solid var(--border) !important;color:var(--text) !important;font-size:18px;padding:0 12px !important;}
+  .asis-mic.escuchando{background:var(--red, #ef4444) !important;border-color:var(--red, #ef4444) !important;color:#fff !important;animation:asisPulso 1.2s infinite;}
+  @keyframes asisPulso{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6);}70%{box-shadow:0 0 0 10px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
   .asis-form button{background:var(--orange);color:#1a1200;border:none;border-radius:8px;padding:0 14px;font-weight:800;cursor:pointer;}
 </style>
 
@@ -5337,6 +5340,7 @@ async function exportarListaComprasPdf(seleccion){
   <div class="asis-msgs" id="asisMsgs"></div>
   <div class="asis-chips" id="asisChips"></div>
   <form class="asis-form" id="asisForm" autocomplete="off">
+    <button type="button" class="asis-mic" id="asisMic" aria-label="Hablar" title="Hablar">🎤</button>
     <input id="asisInput" type="text" placeholder="Pregúntame algo… ej: ¿cuánto es la luz?" aria-label="Pregunta">
     <button type="submit">Enviar</button>
   </form>
@@ -5815,10 +5819,70 @@ Gastos por categoría:\n` + (p.gastos || []).map(g => `• ${esc(g.cat)}: ${$(g.
     if (!iniciado) { iniciado = true; agregar(`¡Hola! Soy la asistente del hogar. Conozco las cuentas, gastos e ingresos de cada mes (${PERIODOS[Object.keys(PERIODOS)[0]].nombre} a ${PERIODOS[Object.keys(PERIODOS).slice(-1)[0]].nombre}), liquidaciones, inventario, compras, minuta y datos del bebé. ¿Qué quieres saber?`, "bot"); }
     setTimeout(() => input.focus(), 50);
   }
-  function cerrar(){ panel.style.display = "none"; fab.style.display = ""; detenerVoz(); }
+  function cerrar(){ panel.style.display = "none"; fab.style.display = ""; detenerVoz(); try { if (reco) reco.abort(); if (grabador && grabador.state === "recording") grabador.stop(); } catch (e) {} }
   fab.onclick = abrir;
   document.getElementById("asisCerrar").onclick = cerrar;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.style.display !== "none") cerrar(); });
+  // ---------- hablarle a la asistente (micrófono) ----------
+  const micBtn = document.getElementById("asisMic");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let escuchando = false, reco = null, grabador = null, chunks = [], streamMic = null, timerMic = null;
+  function setEscuchando(on, txt){
+    escuchando = on; micBtn.classList.toggle("escuchando", on); micBtn.textContent = on ? "■" : "🎤";
+    micBtn.title = on ? "Detener" : "Hablar"; input.placeholder = txt || (on ? "Escuchando…" : "Pregúntame algo… ej: ¿cuánto es la luz?");
+  }
+  function avisoMic(t){ agregar(t, "bot"); }
+  function errorMic(e){
+    const n = (e && (e.error || e.name)) || "";
+    if (/not-allowed|NotAllowed|service-not-allowed|Security/i.test(n)) avisoMic("No tengo permiso para usar el micrófono. Permítelo en el candado de la barra de direcciones (o en Ajustes del navegador) y vuelve a tocar 🎤.");
+    else if (/no-speech/i.test(n)) avisoMic("No te escuché 🤔. Toca 🎤 y habla cerca del teléfono.");
+    else if (/audio-capture|NotFound/i.test(n)) avisoMic("No encontré un micrófono en este equipo.");
+    else if (n !== "aborted") avisoMic("No pude usar el micrófono (" + esc(n || "error") + ").");
+  }
+  // Opción 1: reconocimiento de voz del navegador (Chrome, Edge, Android, Safari)
+  function escucharNavegador(){
+    reco = new SR(); reco.lang = "es-CL"; reco.interimResults = true; reco.maxAlternatives = 1; reco.continuous = false;
+    let final = "";
+    reco.onresult = (ev) => {
+      let parcial = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) final += r[0].transcript; else parcial += r[0].transcript; }
+      input.value = (final + " " + parcial).trim();
+    };
+    reco.onerror = (ev) => { if (ev.error === "network" && vozCfg().key) { setEscuchando(false); escucharElevenLabs(); return; } errorMic(ev); };
+    reco.onend = () => { setEscuchando(false); reco = null; const t = (final || input.value).trim(); if (t) { input.value = ""; preguntar(t); } };
+    try { reco.start(); setEscuchando(true); } catch (e) { errorMic(e); setEscuchando(false); }
+  }
+  // Opción 2: graba y transcribe con ElevenLabs (navegadores sin reconocimiento, ej. Firefox)
+  async function escucharElevenLabs(){
+    const c = vozCfg();
+    try { streamMic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { errorMic(e); return; }
+    chunks = []; grabador = new MediaRecorder(streamMic);
+    grabador.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    grabador.onstop = async () => {
+      clearTimeout(timerMic); streamMic.getTracks().forEach(t => t.stop());
+      setEscuchando(false, "Transcribiendo…"); micBtn.disabled = true;
+      try {
+        const fd = new FormData();
+        fd.append("file", new Blob(chunks, { type: grabador.mimeType || "audio/webm" }), "voz.webm");
+        fd.append("model_id", "scribe_v1"); fd.append("language_code", "spa");
+        const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": c.key }, body: fd });
+        if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.detail && (j.detail.message || j.detail.status)) || ""; } catch (e) {} throw new Error("ElevenLabs " + r.status + (m ? ": " + m : "")); }
+        const j = await r.json(); const t = (j.text || "").trim();
+        if (t) preguntar(t); else avisoMic("No te escuché 🤔. Toca 🎤 y vuelve a intentarlo.");
+      } catch (e) { avisoMic("No pude transcribir tu voz: " + esc(e.message) + ". Revisa que tu API key tenga el permiso <b>Speech to Text</b>."); }
+      micBtn.disabled = false; setEscuchando(false);
+    };
+    grabador.start(); setEscuchando(true, "Escuchando… toca ■ al terminar");
+    timerMic = setTimeout(() => { if (grabador && grabador.state === "recording") grabador.stop(); }, 15000);
+  }
+  micBtn.onclick = () => {
+    desbloquearAudio(); detenerVoz();
+    if (escuchando) { if (reco) reco.stop(); if (grabador && grabador.state === "recording") grabador.stop(); return; }
+    if (SR) escucharNavegador();
+    else if (vozCfg().key && navigator.mediaDevices && window.MediaRecorder) escucharElevenLabs();
+    else avisoMic("Este navegador no reconoce voz. Usa Chrome o Safari, o configura tu API key de ElevenLabs en ⚙ para transcribir con ElevenLabs.");
+  };
+
   document.getElementById("asisForm").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; preguntar(t); });
 })();
 </script>
